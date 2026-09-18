@@ -1,0 +1,67 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  /* Latar Belakang Futuristik 2045: Putih Bersih dengan Pendaran Halus Emerald & Blue */
+  background-color: #f8fafc;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.05) 0px, transparent 50%);
+  background-attachment: fixed;
+  color: #0f172a;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* --- KARTU CANGGIH 2045 --- */
+.elegant-card {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 20px;
+  box-shadow: 0 4px 24px -6px rgba(0,0,0,0.03), inset 0 0 0 1px rgba(255,255,255,0.5);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.elegant-card:hover {
+  border-color: rgba(16, 185, 129, 0.3);
+  box-shadow: 0 12px 32px -8px rgba(16, 185, 129, 0.12);
+  transform: translateY(-3px);
+}
+.elegant-card:active { transform: scale(0.98); }
+
+/* --- INPUT FUTURISTIK --- */
+.elegant-input {
+  background: #f1f5f9;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  color: #0f172a;
+  transition: all 0.2s ease;
+}
+.elegant-input:focus {
+  background: #ffffff;
+  border-color: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+  outline: none;
+}
+
+/* Tombol Aksi */
+.btn-2045-primary {
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  color: white;
+  border-radius: 12px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+}
+.btn-2045-primary:hover { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35); transform: translateY(-2px); }
+.btn-2045-primary:active { transform: scale(0.96); box-shadow: none; }
+
+/* Custom Scrollbar yang Elegan */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.pb-safe-nav { padding-bottom: calc(7rem + env(safe-area-inset-bottom, 1rem)); }
