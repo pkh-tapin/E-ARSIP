@@ -1,23 +1,76 @@
 import React, { useState } from 'react';
-import { Settings as SettingsIcon, Edit, Trash2, X, Save, AlertCircle } from 'lucide-react';
+import { Settings as SettingsIcon, Edit, Trash2, X, Save, AlertCircle, Loader } from 'lucide-react';
 import { useArsipStore } from '../store/useArsipStore';
+import { GAS_API_URL } from '../services/firebase';
 import Swal from 'sweetalert2';
 
 export default function Settings() {
-    const { dataArsip, updateToFirebase, deleteFromFirebase } = useArsipStore();
+    const { dataArsip, updateToFirebase, deleteFromFirebase, showToast } = useArsipStore();
     const [editingId, setEditingId] = useState(null);
     const [editForm, setEditForm] = useState({});
+    const [originalName, setOriginalName] = useState('');
+    const [isSavingEdit, setIsSavingEdit] = useState(false);
 
     const firebaseDataOnly = dataArsip.filter(f => f.id);
 
     const handleEdit = (file) => {
         setEditingId(file.id);
         setEditForm({ ...file });
+        setOriginalName(file.nama || '');
     };
 
     const handleSaveEdit = async () => {
-        await updateToFirebase(editingId, editForm);
-        setEditingId(null);
+        if (!editingId) return;
+        const trimmedName = (editForm.nama || '').trim();
+        if (!trimmedName) {
+            if (showToast) showToast('Nama dokumen tidak boleh kosong!', 'error');
+            return;
+        }
+
+        setIsSavingEdit(true);
+        try {
+            const payload = {
+                ...editForm,
+                nama: trimmedName,
+                updatedAt: new Date().toISOString()
+            };
+
+            const isDriveFile =
+                payload.driveId &&
+                !String(payload.driveId).startsWith('link-') &&
+                trimmedName !== (originalName || '').trim();
+
+            if (isDriveFile && GAS_API_URL) {
+                try {
+                    const res = await fetch(GAS_API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain' },
+                        body: JSON.stringify({
+                            action: 'rename',
+                            fileId: payload.driveId,
+                            newName: trimmedName
+                        })
+                    });
+                    const data = await res.json().catch(() => null);
+                    if (data && data.url) {
+                        payload.driveUrl = data.url;
+                        if (!payload.linkAlternatif) payload.url = data.url;
+                    }
+                } catch (err) {
+                    console.warn('Rename Drive gagal / belum didukung GAS:', err);
+                }
+            }
+
+            await updateToFirebase(editingId, payload);
+            if (showToast) showToast('Perubahan berhasil disimpan!', 'success');
+            setEditingId(null);
+            setOriginalName('');
+        } catch (err) {
+            console.error('Gagal menyimpan edit:', err);
+            if (showToast) showToast('Gagal menyimpan perubahan!', 'error');
+        } finally {
+            setIsSavingEdit(false);
+        }
     };
 
     // --- HAPUS 2 LANGKAH (VERIFIKASI KETAT) ---
@@ -46,7 +99,7 @@ export default function Settings() {
     };
 
     return (
-        <div className="animate-in slide-in-from-bottom-4 duration-300 w-full max-w-6xl mx-auto">
+        <div className="animate-in slide-in-from-bottom-4 duration-300 w-full max-w-6xl mx-auto pb-28 md:pb-8">
             <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-slate-900 text-white rounded-xl shadow-lg"><SettingsIcon className="w-6 h-6" /></div>
                 <div>
@@ -59,7 +112,7 @@ export default function Settings() {
                 <div className="elegant-card p-5 md:p-6 bg-slate-50/50">
                     <div className="flex justify-between items-center mb-5 border-b border-slate-200 pb-4">
                         <h3 className="font-black text-sm text-slate-800 uppercase tracking-widest">Formulir Edit Mutlak</h3>
-                        <button onClick={() => setEditingId(null)} className="p-1.5 bg-white text-slate-500 rounded-lg hover:text-red-500 border border-slate-200 shadow-sm"><X className="w-4 h-4"/></button>
+                        <button type="button" onClick={() => setEditingId(null)} className="p-1.5 bg-white text-slate-500 rounded-lg hover:text-red-500 border border-slate-200 shadow-sm"><X className="w-4 h-4"/></button>
                     </div>
                     
                     <div className="grid md:grid-cols-2 gap-4">
@@ -86,8 +139,11 @@ export default function Settings() {
                     </div>
                     
                     <div className="mt-5 flex justify-end gap-2 pt-4 border-t border-slate-200">
-                        <button onClick={() => setEditingId(null)} className="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-wider">Batal</button>
-                        <button onClick={handleSaveEdit} className="px-5 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-2 shadow-sm"><Save className="w-3.5 h-3.5"/> Simpan</button>
+                        <button type="button" onClick={() => setEditingId(null)} disabled={isSavingEdit} className="px-4 py-2 bg-white border border-slate-200 text-slate-600 rounded-lg text-[10px] font-black uppercase tracking-wider disabled:opacity-50">Batal</button>
+                        <button type="button" onClick={handleSaveEdit} disabled={isSavingEdit} className="px-5 py-2 bg-slate-900 text-white rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-2 shadow-sm disabled:opacity-50">
+                            {isSavingEdit ? <Loader className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                            {isSavingEdit ? 'Menyimpan...' : 'Simpan'}
+                        </button>
                     </div>
                 </div>
             ) : (
@@ -98,7 +154,6 @@ export default function Settings() {
                     </div>
                     
                     <div className="overflow-x-auto w-full">
-                        {/* KUNCI TABEL: table-fixed menjamin tidak ada scroll horisontal jika teks kepanjangan */}
                         <table className="w-full text-left table-fixed min-w-[500px] md:min-w-full">
                             <thead>
                                 <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 font-black uppercase text-[8px] md:text-[9px] tracking-widest">
@@ -112,7 +167,6 @@ export default function Settings() {
                                 {firebaseDataOnly.map(file => (
                                     <tr key={file.id} className="border-b border-slate-100 hover:bg-slate-50/50 transition-colors">
                                         <td className="p-4 md:p-5 align-top pt-5">
-                                            {/* TEKS DIPAKSA WRAP: break-words whitespace-normal */}
                                             <div className="font-black text-slate-900 text-[10px] md:text-[11px] break-words whitespace-normal leading-snug">{file.nama}</div>
                                         </td>
                                         <td className="p-4 md:p-5 align-top text-center pt-5">
@@ -121,8 +175,8 @@ export default function Settings() {
                                         <td className="p-4 md:p-5 text-slate-500 text-[9px] md:text-[10px] font-bold align-top text-center hidden md:table-cell pt-5">{file.tanggal}</td>
                                         <td className="p-4 md:p-5 text-center align-top pt-4 md:pt-4">
                                             <div className="flex justify-center gap-1.5 md:gap-2">
-                                                <button onClick={() => handleEdit(file)} className="p-2 bg-white text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-colors border border-slate-200 shadow-sm"><Edit className="w-3.5 h-3.5 md:w-4 md:h-4" /></button>
-                                                <button onClick={() => handleDelete(file)} className="p-2 bg-white text-rose-600 hover:bg-rose-600 hover:text-white rounded-lg transition-colors border border-slate-200 shadow-sm"><Trash2 className="w-3.5 h-3.5 md:w-4 md:h-4" /></button>
+                                                <button type="button" onClick={() => handleEdit(file)} className="p-2 bg-white text-blue-600 hover:bg-blue-600 hover:text-white rounded-lg transition-colors border border-slate-200 shadow-sm"><Edit className="w-3.5 h-3.5 md:w-4 md:h-4" /></button>
+                                                <button type="button" onClick={() => handleDelete(file)} className="p-2 bg-white text-rose-600 hover:bg-rose-600 hover:text-white rounded-lg transition-colors border border-slate-200 shadow-sm"><Trash2 className="w-3.5 h-3.5 md:w-4 md:h-4" /></button>
                                             </div>
                                         </td>
                                     </tr>
