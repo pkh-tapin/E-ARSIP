@@ -216,11 +216,11 @@ export default function InputData() {
     };
 
     return (
-        <div className="animate-in slide-in-from-bottom-8 duration-300 relative max-w-4xl mx-auto">
+        <div className="animate-in slide-in-from-bottom-8 duration-300 relative max-w-4xl mx-auto pb-28 md:pb-8">
             {isUploading && (
-                <div className="absolute inset-0 z-50 bg-white/90 backdrop-blur-sm rounded-2xl flex items-center justify-center flex-col shadow-xl">
+                <div className="fixed md:absolute inset-0 z-50 bg-white/90 backdrop-blur-sm rounded-none md:rounded-2xl flex items-center justify-center flex-col shadow-xl">
                     <Loader className="w-12 h-12 text-indigo-600 animate-spin mb-4" />
-                    <p className="font-black text-indigo-900 tracking-widest uppercase text-xs">Sinkronisasi Ke Google Drive & Cloud...</p>
+                    <p className="font-black text-indigo-900 tracking-widest uppercase text-xs text-center px-4">Sinkronisasi Ke Google Drive & Cloud...</p>
                 </div>
             )}
 
@@ -241,7 +241,7 @@ export default function InputData() {
                 </button>
             </div>
             
-            <div className="elegant-card p-5 md:p-8 relative overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)] border-indigo-50/50">
+            <div className="elegant-card p-5 md:p-8 relative shadow-[0_8px_30px_rgb(0,0,0,0.04)] border-indigo-50/50">
                 
                 {/* OVERLAY LOADING AI AUTO-FILL */}
                 {isScanningAI && (
@@ -254,12 +254,12 @@ export default function InputData() {
                 )}
 
                 {mode === 'file' ? (
-                    <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 md:p-12 text-center hover:border-indigo-400 hover:bg-indigo-50/30 transition-all cursor-pointer relative group mb-5">
-                        <input ref={fileInputRef} type="file" onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-50" />
-                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 group-hover:bg-indigo-600 transition-all shadow-sm border border-slate-200 group-hover:border-indigo-600">
-                            <FileUp className="w-8 h-8 text-slate-400 group-hover:text-white" />
+                    <div className="border-2 border-dashed border-slate-300 rounded-2xl p-6 md:p-12 text-center hover:border-indigo-400 hover:bg-indigo-50/30 transition-all cursor-pointer relative group mb-5">
+                        <input ref={fileInputRef} type="file" onChange={handleFileChange} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" />
+                        <div className="w-14 h-14 md:w-16 md:h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 group-hover:bg-indigo-600 transition-all shadow-sm border border-slate-200 group-hover:border-indigo-600">
+                            <FileUp className="w-7 h-7 md:w-8 md:h-8 text-slate-400 group-hover:text-white" />
                         </div>
-                        <p className="text-xs md:text-sm text-slate-900 font-black px-4">{file ? file.name : "Ketuk / Seret File Anda Kesini"}</p>
+                        <p className="text-xs md:text-sm text-slate-900 font-black px-2 break-all">{file ? file.name : "Ketuk / Seret File Anda Kesini"}</p>
                     </div>
                 ) : (
                     <div className="grid md:grid-cols-2 gap-4 mb-5">
@@ -319,15 +319,18 @@ export default function InputData() {
                     </div>
                 </div>
                 
-                <button 
-                    type="button"
-                    onClick={handleSubmit} 
-                    disabled={isUploading || isScanningAI} 
-                    className="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 active:scale-95 transition-all text-white rounded-xl text-xs font-black tracking-widest uppercase flex items-center justify-center gap-2 mt-5 shadow-lg shadow-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
-                >
-                    {isUploading ? <Loader className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                    {isUploading ? 'MENYIMPAN KE GOOGLE DRIVE...' : 'SIMPAN DATA'}
-                </button>
+                {/* TOMBOL SIMPAN: Sticky di mobile agar selalu terlihat, static di desktop */}
+                <div className="sticky bottom-4 z-30 mt-5 pt-2 md:static md:mt-5 md:pt-0 bg-white/80 backdrop-blur-md md:bg-transparent rounded-2xl">
+                    <button 
+                        type="button"
+                        onClick={handleSubmit} 
+                        disabled={isUploading || isScanningAI} 
+                        className="w-full py-3.5 bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-500 hover:to-teal-600 active:scale-95 transition-all text-white rounded-xl text-xs font-black tracking-widest uppercase flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100"
+                    >
+                        {isUploading ? <Loader className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                        {isUploading ? 'MENYIMPAN KE GOOGLE DRIVE...' : 'SIMPAN DATA'}
+                    </button>
+                </div>
             </div>
         </div>
     );
